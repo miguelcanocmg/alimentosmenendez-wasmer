@@ -1,0 +1,25 @@
+{
+  "name": "ALIMENTOS MENÉNDEZ — Mayor y Menor",
+  "short_name": "ALIMENTOS ME",
+  "description": "Tienda online ALIMENTOS MENÉNDEZ de alimentos, bebidas y varios al por mayor y menor.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#020612",
+  "theme_color": "#020612",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

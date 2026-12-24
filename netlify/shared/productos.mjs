@@ -1,0 +1,6 @@
+export const productosIniciales=[
+  {id:1,sku:"ALM-001",name:"Surtido Despensa & Pastas Premium",category:"alimentos",retailPrice:4.50,retailUnit:"Paquete 1 kg",wholesalePrice:42.00,wholesaleUnit:"Caja x12",stock:185,activo:true,img:"https://images.unsplash.com/photo-1762926627902-c0846725e69e?auto=format&fit=crop&w=800&q=80"},
+  {id:2,sku:"ALM-002",name:"Café Tostado Selección Especial",category:"alimentos",retailPrice:8.90,retailUnit:"Bolsa 500 g",wholesalePrice:78.00,wholesaleUnit:"Bulto x10",stock:94,activo:true,img:"https://images.unsplash.com/photo-1760307256225-59037ef0eb83?auto=format&fit=crop&w=800&q=80"},
+  {id:3,sku:"BEB-101",name:"Bebidas Refrescantes & Energéticas",category:"bebidas",retailPrice:1.85,retailUnit:"Unidad",wholesalePrice:32.40,wholesaleUnit:"Pack x24",stock:460,activo:true,img:"https://images.unsplash.com/photo-1777372341855-4e5324f12d68?auto=format&fit=crop&w=800&q=80"},
+  {id:4,sku:"VAR-201",name:"Detergentes y Limpieza Pro",category:"varios",retailPrice:5.40,retailUnit:"Envase 1.5L",wholesalePrice:48.00,wholesaleUnit:"Caja x12",stock:130,activo:true,img:"https://images.unsplash.com/photo-1755752919883-e5d0912e2321?auto=format&fit=crop&w=800&q=80"}
+];

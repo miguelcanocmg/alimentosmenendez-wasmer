@@ -1,0 +1,6 @@
+[build]
+  command = "npm install --omit=dev"
+  publish = "public"
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"

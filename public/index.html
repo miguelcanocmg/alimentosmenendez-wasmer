@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover" />
+  <meta name="theme-color" content="#020612" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Cargando Tienda...</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="config.js"></script>
+  <script>tailwind.config={theme:{extend:{fontFamily:{sans:['Inter','sans-serif'],display:['Space Grotesk','sans-serif'],mono:['JetBrains Mono','monospace']},colors:{tech:{950:'#020612',900:'#050c1f',800:'#0a1736',electric:'#0066ff',cyan:'#00e5ff'}}}}}</script>
+  <style>
+    *{ -webkit-tap-highlight-color:transparent; }
+    html,body{ background-color:#020612; color:#e2e8f0; overscroll-behavior-y:contain; min-height:100dvh; }
+    .tech-grid-bg{ background-image:linear-gradient(to right,rgba(0,229,255,.04) 1px,transparent 1px),linear-gradient(to bottom,rgba(0,229,255,.04) 1px,transparent 1px); background-size:36px 36px; }
+    .glass-panel{ background:rgba(10,23,54,.82); backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px); border:1px solid rgba(0,229,255,.18); }
+    .glass-card{ background:linear-gradient(165deg,rgba(14,31,70,.84),rgba(5,12,31,.94)); border:1px solid rgba(56,189,248,.18); }
+    .btn-electric{ background:linear-gradient(135deg,#0066ff,#00b4ff); box-shadow:0 4px 20px rgba(0,102,255,.45); }
+    .app-view,.admin-subview{ display:none; animation:fadeSlide .22s ease-out; }
+    .app-view.active,.admin-subview.active{ display:block; }
+    @keyframes fadeSlide{ from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+  </style>
+</head>
+<body class="tech-grid-bg flex flex-col min-h-screen">
+
+  <header class="sticky top-0 z-40 glass-panel border-x-0 border-t-0 px-3 sm:px-4 py-2.5">
+    <div class="max-w-6xl mx-auto flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 cursor-pointer min-w-0" onclick="switchTab('home')">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-blue-600 to-cyan-400 p-[1px] shrink-0"><div class="w-full h-full bg-tech-950 rounded-[11px] flex items-center justify-center"><i data-lucide="boxes" class="w-5 h-5 text-tech-cyan"></i></div></div>
+        <div class="min-w-0">
+          <span class="font-display font-bold text-sm sm:text-lg text-white leading-tight block truncate"><span id="ui-n1" data-cfg="negocio.nombreParte1"></span><span id="ui-n2" data-cfg="negocio.nombreParte2" class="text-tech-cyan"></span></span>
+          <div class="flex items-center gap-1.5 mt-0.5"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span><span id="top-role-badge" class="font-mono text-[9px] text-emerald-400 uppercase truncate">TIENDA ACTIVA · v6.3</span></div>
+        </div>
+      </div>
+      <nav class="hidden md:flex items-center gap-6 text-xs font-semibold text-slate-300">
+        <button onclick="switchTab('home')" data-tab="home" class="desk-tab text-tech-cyan flex items-center gap-1.5"><i data-lucide="home" class="w-4 h-4"></i>Inicio</button>
+        <button onclick="goToProducts()" data-tab="products" class="desk-tab flex items-center gap-1.5"><i data-lucide="layout-grid" class="w-4 h-4"></i>Productos</button>
+        <button onclick="switchTab('store')" data-tab="store" class="desk-tab flex items-center gap-1.5"><i data-lucide="store" class="w-4 h-4"></i>Tienda</button>
+        <button onclick="switchTab('admin')" data-tab="admin" class="desk-tab flex items-center gap-1.5"><i data-lucide="sliders-horizontal" class="w-4 h-4"></i>Administrar Inventario</button>
+      </nav>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="btn-install-app" onclick="triggerInstall()" class="hidden sm:flex items-center gap-1 px-2.5 py-2 rounded-xl bg-cyan-500/15 border border-cyan-400/40 text-tech-cyan text-[11px] font-semibold"><i data-lucide="download" class="w-3.5 h-3.5"></i>Instalar</button>
+        <button onclick="togglePricingMode()" class="px-2.5 py-2 rounded-xl bg-tech-950 border border-blue-500/40 text-[11px] font-mono font-semibold text-white flex items-center gap-1"><i data-lucide="repeat" class="w-3.5 h-3.5 text-tech-cyan"></i><span id="top-mode-text">MENOR</span></button>
+        <button onclick="toggleCart()" class="hidden md:flex relative p-2.5 rounded-xl btn-electric text-white items-center gap-1.5"><i data-lucide="shopping-bag" class="w-4 h-4"></i><span class="text-xs font-semibold">Pedido</span><span id="top-cart-badge" class="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-tech-cyan text-tech-950 font-mono text-[10px] font-bold flex items-center justify-center">0</span></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 pt-5 pb-10">
+    <section id="view-home" class="app-view active space-y-6">
+      <div class="relative rounded-3xl overflow-hidden glass-panel min-h-[240px] sm:min-h-[280px] flex flex-col justify-end">
+        <img id="home-banner-img" src="" class="absolute inset-0 w-full h-full object-cover brightness-75" />
+        <div class="absolute inset-0 bg-gradient-to-r from-tech-950 via-tech-950/80 to-tech-950/30"></div>
+        <div class="relative z-10 p-6 sm:p-9 max-w-2xl space-y-3">
+          <span data-cfg="inicio.badge" class="inline-block px-3 py-1 rounded-full bg-blue-600/30 border border-cyan-400/40 font-mono text-[10px] text-tech-cyan"></span>
+          <h1 data-cfg="inicio.titulo" class="font-display text-2xl sm:text-4xl font-bold text-white leading-tight"></h1>
+          <p data-cfg="inicio.descripcion" class="text-xs sm:text-sm text-slate-300"></p>
+          <div class="pt-1 flex flex-wrap gap-2.5">
+            <a href="#storefront-section" class="px-5 py-2.5 rounded-xl btn-electric text-white font-semibold text-xs sm:text-sm inline-flex items-center gap-2"><i data-lucide="shopping-basket" class="w-4 h-4"></i>Explorar Mercancía</a>
+            <button onclick="switchTab('store')" class="px-4 py-2.5 rounded-xl bg-tech-900/90 border border-cyan-400/30 text-cyan-300 font-semibold text-xs sm:text-sm inline-flex items-center gap-2"><i data-lucide="map-pin" class="w-4 h-4"></i>Tienda y WhatsApp</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="storefront-section" class="space-y-4 scroll-mt-20">
+        <div class="glass-panel rounded-2xl p-4 sm:p-5 space-y-4">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div><span class="font-mono text-[11px] text-tech-cyan uppercase">CATÁLOGO EN VIVO</span><h2 class="font-display text-xl sm:text-2xl font-bold text-white">Mercancía Disponible</h2></div>
+            <div class="bg-tech-950 p-1 rounded-xl border border-cyan-500/25 grid grid-cols-2 gap-1 sm:w-80">
+              <button id="cat-mode-retail" onclick="setPricingMode('retail')" class="py-2 px-3 rounded-lg text-xs font-semibold bg-tech-electric text-white">Por Menor (Unidad)</button>
+              <button id="cat-mode-wholesale" onclick="setPricingMode('wholesale')" class="py-2 px-3 rounded-lg text-xs font-semibold text-slate-300">Al Por Mayor (Caja)</button>
+            </div>
+          </div>
+          <div class="flex flex-col sm:flex-row justify-between gap-3 pt-2 border-t border-cyan-500/15">
+            <div class="flex gap-2 overflow-x-auto pb-1 sm:pb-0">
+              <button onclick="setCategory('all')" data-cat="all" class="cat-pill px-4 py-1.5 rounded-full text-xs font-semibold bg-cyan-500/20 text-tech-cyan border border-cyan-400/50 shrink-0">Todos</button>
+              <button onclick="setCategory('alimentos')" data-cat="alimentos" class="cat-pill px-4 py-1.5 rounded-full text-xs font-semibold bg-tech-950 text-slate-300 border border-slate-700 shrink-0">Alimentos</button>
+              <button onclick="setCategory('bebidas')" data-cat="bebidas" class="cat-pill px-4 py-1.5 rounded-full text-xs font-semibold bg-tech-950 text-slate-300 border border-slate-700 shrink-0">Bebidas</button>
+              <button onclick="setCategory('varios')" data-cat="varios" class="cat-pill px-4 py-1.5 rounded-full text-xs font-semibold bg-tech-950 text-slate-300 border border-slate-700 shrink-0">Varios</button>
+            </div>
+            <div class="relative w-full sm:w-72">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input id="search-input" type="text" oninput="renderProducts()" placeholder="Buscar mercancía o SKU..." class="w-full pl-10 pr-4 py-2 rounded-xl bg-tech-950 border border-slate-700 focus:border-tech-cyan focus:outline-none text-sm text-white" />
+            </div>
+          </div>
+        </div>
+        <div id="products-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5"></div>
+      </div>
+    </section>
+
+    <section id="view-store" class="app-view space-y-5">
+      <div class="grid md:grid-cols-2 gap-5">
+        <div class="glass-panel rounded-3xl overflow-hidden">
+          <div class="relative h-44"><img id="store-img" src="" class="w-full h-full object-cover" /><div class="absolute inset-0 bg-gradient-to-t from-tech-950 via-tech-950/40 to-transparent"></div><span class="absolute bottom-3 left-4 px-3 py-1 rounded-full bg-tech-950/90 border border-cyan-400/40 font-mono text-[10px] text-tech-cyan">TIENDA FÍSICA & RETIRO</span></div>
+          <div class="p-5 space-y-3">
+            <h2 id="ui-sucursal" data-cfg="tienda.nombreSucursal" class="font-display text-xl font-bold text-white"></h2>
+            <p class="flex items-start gap-2.5 text-xs sm:text-sm text-slate-300"><i data-lucide="map-pin" class="w-4 h-4 text-tech-cyan shrink-0 mt-0.5"></i><span id="ui-dir" data-cfg="tienda.direccion"></span></p>
+            <p class="flex items-start gap-2.5 text-xs sm:text-sm text-slate-300"><i data-lucide="clock" class="w-4 h-4 text-tech-cyan shrink-0 mt-0.5"></i><span id="ui-hor" data-cfg="tienda.horario"></span></p>
+            <p class="flex items-start gap-2.5 text-xs sm:text-sm text-slate-300"><i data-lucide="credit-card" class="w-4 h-4 text-tech-cyan shrink-0 mt-0.5"></i><span id="ui-pagos" data-cfg="tienda.pagos"></span></p>
+            <button onclick="toggleCart()" class="w-full py-3 rounded-xl btn-electric text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-2"><i data-lucide="qr-code" class="w-4 h-4"></i>Generar Ticket para Caja Presencial</button>
+          </div>
+        </div>
+        <div class="glass-panel rounded-3xl overflow-hidden border-emerald-500/30">
+          <div class="relative h-44"><img id="wa-img" src="" class="w-full h-full object-cover" /><div class="absolute inset-0 bg-gradient-to-t from-tech-950 via-tech-950/40 to-transparent"></div><span class="absolute bottom-3 left-4 px-3 py-1 rounded-full bg-emerald-950/90 border border-emerald-400/40 font-mono text-[10px] text-emerald-300">CANAL WHATSAPP EXPRESS</span></div>
+          <div class="p-5 space-y-4">
+            <h3 class="font-display text-xl font-bold text-white">Atención Directa por Pedido</h3>
+            <p class="text-xs sm:text-sm text-slate-300">¿Necesitas un envío a domicilio? Escríbenos directo.</p>
+            <a id="store-wa-btn" href="#" target="_blank" class="w-full py-3 rounded-xl bg-emerald-500 text-tech-950 font-bold text-xs sm:text-sm flex items-center justify-center gap-2"><i data-lucide="message-circle" class="w-4 h-4"></i>Chatear por WhatsApp (<span id="ui-tel" data-cfg="contacto.telefonoVisible"></span>)</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-admin" class="app-view space-y-5">
+      <div id="admin-login-box" class="glass-panel max-w-md mx-auto rounded-3xl p-6 sm:p-8 space-y-5 border-cyan-400/30">
+        <div class="text-center space-y-2">
+          <div class="w-14 h-14 mx-auto rounded-2xl bg-tech-electric/20 border border-tech-cyan/40 flex items-center justify-center"><i data-lucide="shield-alert" class="w-7 h-7 text-tech-cyan"></i></div>
+          <h2 data-cfg="adminUI.tituloModulo" class="font-display text-xl font-bold text-white"></h2>
+          <p data-cfg="adminUI.subtituloModulo" class="text-xs text-slate-400"></p>
+        </div>
+        <form onsubmit="handleAdminLogin(event)" class="space-y-3.5">
+          <div class="relative"><i data-lucide="user-cog" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i><input id="login-user" type="text" required autocomplete="username" placeholder="Usuario administrador" class="w-full pl-10 pr-4 py-3 rounded-xl bg-tech-950 border border-slate-700 text-sm text-white" /></div>
+          <div class="relative"><i data-lucide="lock" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i><input id="login-pass" type="password" required autocomplete="current-password" placeholder="Contraseña" class="w-full pl-10 pr-11 py-3 rounded-xl bg-tech-950 border border-slate-700 text-sm text-white" /><button type="button" onclick="togglePasswordVisibility()" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 p-1"><i id="eye-icon" data-lucide="eye" class="w-4 h-4"></i></button></div>
+          <div id="login-error" class="hidden p-3 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-300 text-xs font-mono text-center"></div>
+          <button id="login-submit-btn" type="submit" class="w-full py-3 rounded-xl btn-electric text-white font-bold text-sm flex items-center justify-center gap-2"><i data-lucide="log-in" class="w-4 h-4"></i><span>Ingresar a Inventario</span></button>
+        </form>
+      </div>
+
+      <div id="admin-panel-box" class="hidden space-y-5">
+        <div class="glass-panel rounded-3xl p-4 sm:p-5 border-emerald-400/40 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-2xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center shrink-0"><i data-lucide="sliders-horizontal" class="w-5 h-5 text-emerald-400"></i></div>
+              <div><span class="font-mono text-[10px] text-emerald-400 uppercase">CONTROL DE TIENDA · v6.3</span><h2 id="admin-name-display" class="font-display text-lg font-bold text-white">Administrador</h2></div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="openSaleModal()" class="px-3.5 py-2 rounded-xl bg-emerald-500 text-tech-950 font-bold text-xs flex items-center gap-1.5"><i data-lucide="plus-circle" class="w-4 h-4"></i>+ Venta</button>
+              <button onclick="openPublishModal()" class="px-3.5 py-2 rounded-xl btn-electric text-white font-bold text-xs flex items-center gap-1.5"><i data-lucide="package-plus" class="w-4 h-4"></i>Publicar</button>
+              <button onclick="openSettingsModal()" class="px-3 py-2 rounded-xl bg-tech-800 border border-cyan-400/40 text-tech-cyan font-bold text-xs flex items-center gap-1.5"><i data-lucide="settings" class="w-4 h-4"></i>Tienda</button>
+              <button onclick="openUsersModal()" class="px-3 py-2 rounded-xl bg-tech-800 border border-blue-400/40 text-blue-300 font-bold text-xs flex items-center gap-1.5"><i data-lucide="users" class="w-4 h-4"></i>Usuarios</button>
+              <button onclick="logoutAdmin()" class="px-3 py-2 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-300 text-xs font-semibold">Salir</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-2 pt-2 border-t border-cyan-500/15">
+            <button onclick="switchAdminSub('inv')" data-asub="inv" class="asub-btn py-2.5 px-2 rounded-xl text-xs font-bold bg-tech-electric text-white flex items-center justify-center gap-1.5"><i data-lucide="boxes" class="w-4 h-4"></i>Inventario</button>
+            <button onclick="switchAdminSub('sales')" data-asub="sales" class="asub-btn py-2.5 px-2 rounded-xl text-xs font-bold bg-tech-950 text-slate-300 border border-slate-800 flex items-center justify-center gap-1.5 relative"><i data-lucide="banknote" class="w-4 h-4"></i>Ventas/Pagos<span id="pending-badge" class="hidden px-1.5 rounded-full bg-amber-400 text-tech-950 font-mono text-[9px] font-bold">0</span></button>
+            <button onclick="switchAdminSub('logs')" data-asub="logs" class="asub-btn py-2.5 px-2 rounded-xl text-xs font-bold bg-tech-950 text-slate-300 border border-slate-800 flex items-center justify-center gap-1.5"><i data-lucide="clipboard-list" class="w-4 h-4"></i>Bajas/Bitácora</button>
+          </div>
+        </div>
+
+        <div id="asub-inv" class="admin-subview active space-y-4">
+          <div class="glass-panel rounded-2xl p-4 flex flex-col sm:flex-row gap-3 justify-between">
+            <div class="flex flex-wrap gap-2">
+              <button onclick="setAdminFilter('all')" data-af="all" class="af-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-cyan-500/20 text-tech-cyan border border-cyan-400/50">Todos (<span id="admin-count-total">0</span>)</button>
+              <button onclick="setAdminFilter('active')" data-af="active" class="af-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-tech-950 text-slate-300 border border-slate-700">Activos (<span id="admin-count-active">0</span>)</button>
+              <button onclick="setAdminFilter('inactive')" data-af="inactive" class="af-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-tech-950 text-slate-300 border border-slate-700">Bajas (<span id="admin-count-inactive">0</span>)</button>
+            </div>
+            <input id="admin-search" type="text" oninput="renderAdminInventory()" placeholder="Filtrar mercancía..." class="px-3.5 py-2 rounded-xl bg-tech-950 border border-slate-700 text-xs text-white sm:w-64" />
+          </div>
+          <div id="admin-inventory-list" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </div>
+
+        <div id="asub-sales" class="admin-subview space-y-4">
+          <div class="glass-panel rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex gap-2">
+              <button onclick="setOpsPeriod('today')" data-op="today" class="op-period px-3.5 py-1.5 rounded-full text-xs font-semibold bg-cyan-500/20 text-tech-cyan border border-cyan-400/50">Hoy</button>
+              <button onclick="setOpsPeriod('7d')" data-op="7d" class="op-period px-3.5 py-1.5 rounded-full text-xs font-semibold bg-tech-950 text-slate-300 border border-slate-700">7 Días</button>
+              <button onclick="setOpsPeriod('all')" data-op="all" class="op-period px-3.5 py-1.5 rounded-full text-xs font-semibold bg-tech-950 text-slate-300 border border-slate-700">Todo</button>
+            </div>
+            <button onclick="openSaleModal()" class="px-4 py-2 rounded-xl bg-emerald-500 text-tech-950 font-bold text-xs flex items-center gap-1.5"><i data-lucide="plus" class="w-4 h-4"></i>Registrar Venta</button>
+          </div>
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="glass-card rounded-2xl p-4"><span class="font-mono text-[10px] text-tech-cyan">TOTAL VENTAS</span><p id="kpi-total-sales" class="font-mono text-xl font-bold text-white mt-1">$0.00</p><p id="kpi-total-count" class="text-[11px] text-slate-400">0 ventas</p></div>
+            <div class="glass-card rounded-2xl p-4 border-emerald-500/30"><span class="font-mono text-[10px] text-emerald-400">EFECTIVO</span><p id="kpi-cash-total" class="font-mono text-xl font-bold text-emerald-400 mt-1">$0.00</p><p id="kpi-cash-count" class="text-[11px] text-slate-400">0 pagos</p></div>
+            <div class="glass-card rounded-2xl p-4 border-cyan-400/30"><span class="font-mono text-[10px] text-tech-cyan">TARJETA</span><p id="kpi-card-total" class="font-mono text-xl font-bold text-tech-cyan mt-1">$0.00</p><p id="kpi-card-count" class="text-[11px] text-slate-400">0 pagos</p></div>
+            <div class="glass-card rounded-2xl p-4 border-amber-400/30"><span class="font-mono text-[10px] text-amber-400">POR COBRAR</span><p id="kpi-pending-count" class="font-mono text-xl font-bold text-amber-300 mt-1">0</p><p class="text-[11px] text-slate-400">Tickets/WhatsApp</p></div>
+          </div>
+          <div id="pending-orders-box" class="hidden glass-panel rounded-2xl p-4 space-y-3 border-amber-400/30">
+            <h3 class="font-display font-bold text-sm text-amber-300">Tickets y Pedidos Pendientes</h3>
+            <div id="pending-orders-list" class="space-y-2.5"></div>
+          </div>
+          <div class="glass-panel rounded-2xl p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-display font-bold text-sm text-white">Historial de Ventas y Pagos</h3>
+              <div class="flex gap-1.5">
+                <button onclick="setPayFilter('all')" data-pf="all" class="pf-btn px-3 py-1 rounded-full text-[11px] font-semibold bg-cyan-500/20 text-tech-cyan border border-cyan-400/50">Todos</button>
+                <button onclick="setPayFilter('Efectivo')" data-pf="Efectivo" class="pf-btn px-3 py-1 rounded-full text-[11px] font-semibold bg-tech-950 text-slate-300 border border-slate-700">Efectivo</button>
+                <button onclick="setPayFilter('Tarjeta')" data-pf="Tarjeta" class="pf-btn px-3 py-1 rounded-full text-[11px] font-semibold bg-tech-950 text-slate-300 border border-slate-700">Tarjeta</button>
+              </div>
+            </div>
+            <div id="sales-list" class="space-y-2.5"></div>
+          </div>
+        </div>
+
+        <div id="asub-logs" class="admin-subview space-y-4">
+          <div class="glass-panel rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex flex-wrap gap-1.5">
+              <button onclick="setLogFilter('all')" data-lf="all" class="lf-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-cyan-500/20 text-tech-cyan border border-cyan-400/50">Todas</button>
+              <button onclick="setLogFilter('baja')" data-lf="baja" class="lf-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-tech-950 text-slate-300 border border-slate-700">Bajas (<span id="kpi-bajas-count">0</span>)</button>
+              <button onclick="setLogFilter('venta')" data-lf="venta" class="lf-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-tech-950 text-slate-300 border border-slate-700">Ventas</button>
+              <button onclick="setLogFilter('movimientos')" data-lf="movimientos" class="lf-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-tech-950 text-slate-300 border border-slate-700">Altas/Reposición</button>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="exportOperationsCSV()" class="px-3.5 py-2 rounded-xl bg-tech-800 border border-cyan-400/40 text-tech-cyan font-bold text-xs flex items-center gap-1.5"><i data-lucide="file-spreadsheet" class="w-4 h-4"></i>Exportar CSV</button>
+              <button onclick="clearAllOperations()" class="px-3 py-2 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-300 font-semibold text-xs">Limpiar</button>
+            </div>
+          </div>
+          <div id="logs-list" class="space-y-2.5"></div>
+        </div>
+      </div>
+
+      <div class="glass-panel max-w-md mx-auto rounded-3xl p-5 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3"><div class="w-10 h-10 rounded-xl bg-tech-electric/20 border border-tech-cyan/40 flex items-center justify-center"><i data-lucide="smartphone" class="w-5 h-5 text-tech-cyan"></i></div><div><p class="text-xs font-bold text-white">Instalar App PWA</p><p id="sw-status" class="text-[10px] font-mono text-slate-400">Listo para Android / iOS</p></div></div>
+        <button onclick="triggerInstall()" class="px-4 py-2 rounded-xl btn-electric text-xs font-bold text-white">Instalar</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="relative z-10 border-t border-cyan-500/15 bg-tech-950/90 px-4 pt-6 pb-36 md:pb-6">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
+      <div><span id="ui-fullname" data-cfg="negocio.nombreCompleto" class="font-display font-bold text-white text-sm block"></span><span class="text-xs text-slate-400">Venta al por mayor y menor · Tienda física y pedidos por WhatsApp</span></div>
+      <div class="flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-tech-900 border border-cyan-500/20 text-xs font-mono text-slate-300"><i data-lucide="cloud" class="w-3.5 h-3.5 text-tech-cyan"></i><span>Powered by <strong class="text-tech-cyan">Netlify</strong></span></div>
+    </div>
+  </footer>
+
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 glass-panel border-b-0 border-x-0 px-2 pt-2.5 pb-[calc(3.4rem+env(safe-area-inset-bottom))]">
+    <div class="max-w-lg mx-auto grid grid-cols-5 items-center text-center">
+      <button onclick="switchTab('home')" data-tab="home" class="nav-tab active flex flex-col items-center gap-1 py-1 text-tech-cyan"><i data-lucide="home" class="w-5 h-5"></i><span class="text-[10px] font-semibold">Inicio</span></button>
+      <button onclick="goToProducts()" data-tab="products" class="nav-tab flex flex-col items-center gap-1 py-1 text-slate-400"><i data-lucide="layout-grid" class="w-5 h-5"></i><span class="text-[10px] font-semibold">Productos</span></button>
+      <button onclick="toggleCart()" class="relative flex flex-col items-center justify-center -mt-5"><div class="w-14 h-14 rounded-2xl btn-electric flex items-center justify-center text-white border-2 border-tech-950 shadow-xl"><i data-lucide="shopping-cart" class="w-6 h-6"></i></div><span id="bottom-cart-count" class="absolute -top-1 right-2 min-w-[18px] h-[18px] px-1 rounded-full bg-emerald-400 text-tech-950 font-mono text-[10px] font-bold flex items-center justify-center">0</span><span class="text-[10px] font-semibold text-slate-300 mt-1">Pedido</span></button>
+      <button onclick="switchTab('store')" data-tab="store" class="nav-tab flex flex-col items-center gap-1 py-1 text-slate-400"><i data-lucide="store" class="w-5 h-5"></i><span class="text-[10px] font-semibold">Tienda</span></button>
+      <button onclick="switchTab('admin')" data-tab="admin" class="nav-tab flex flex-col items-center gap-1 py-1 text-slate-400"><i data-lucide="sliders-horizontal" class="w-5 h-5"></i><span class="text-[10px] font-semibold">Inventario</span></button>
+    </div>
+  </nav>
+
+  <!-- MODALES -->
+  <div id="sale-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm overflow-y-auto">
+    <div class="glass-panel max-w-md w-full rounded-3xl p-6 space-y-3 border-emerald-400/40 my-auto">
+      <div class="flex items-center justify-between"><h3 class="font-display text-lg font-bold text-white">Registrar Venta</h3><button onclick="closeModal('sale-modal')" class="text-slate-400"><i data-lucide="x" class="w-5 h-5"></i></button></div>
+      <form onsubmit="handleRegisterSale(event)" class="space-y-3 text-xs">
+        <select id="sale-product" onchange="updateSalePreview()" class="w-full px-3 py-2.5 rounded-xl bg-tech-950 border border-slate-700 text-white"></select>
+        <div class="grid grid-cols-2 gap-2.5"><input id="sale-qty" type="number" min="1" value="1" oninput="updateSalePreview()" class="w-full px-3 py-2.5 rounded-xl bg-tech-950 border border-slate-700 text-white" /><select id="sale-mode" onchange="updateSalePreview()" class="w-full px-3 py-2.5 rounded-xl bg-tech-950 border border-slate-700 text-white"><option value="retail">Por Menor</option><option value="wholesale">Al Por Mayor</option></select></div>
+        <div class="grid grid-cols-2 gap-2.5"><select id="sale-pay" class="w-full px-3 py-2.5 rounded-xl bg-tech-950 border border-slate-700 text-white"><option value="Efectivo">Efectivo</option><option value="Tarjeta">Tarjeta</option></select><select id="sale-channel" class="w-full px-3 py-2.5 rounded-xl bg-tech-950 border border-slate-700 text-white"><option value="Presencial">Presencial</option><option value="WhatsApp">WhatsApp</option></select></div>
+        <input id="sale-customer" type="text" placeholder="Cliente / Nota (opcional)" class="w-full px-3 py-2.5 rounded-xl bg-tech-950 border border-slate-700 text-white" />
+        <div class="p-3 rounded-xl bg-tech-950 border border-emerald-500/30 flex justify-between items-center"><span class="text-slate-400">Total:</span><span id="sale-total-preview" class="font-mono text-xl font-bold text-emerald-400">$0.00</span></div>
+        <button id="sale-submit-btn" type="submit" class="w-full py-3 rounded-xl bg-emerald-500 text-tech-950 font-bold text-sm">Confirmar Venta y Descontar Stock</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="baja-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+    <div class="glass-panel max-w-sm w-full rounded-3xl p-6 space-y-4 border-amber-400/40">
+      <div class="flex items-center justify-between"><h3 class="font-display text-lg font-bold text-white">Dar de Baja</h3><button onclick="closeModal('baja-modal')" class="text-slate-400"><i data-lucide="x" class="w-5 h-5"></i></button></div>
+      <p id="baja-product-name" class="text-xs font-semibold text-tech-cyan"></p>
+      <form onsubmit="confirmBaja(event)" class="space-y-3 text-xs">
+        <input id="baja-id" type="hidden" />
+        <select id="baja-motivo" class="w-full px-3 py-2.5 rounded-xl bg-tech-950 border border-slate-700 text-white"><option value="Agotado en tienda">Agotado en tienda</option><option value="Producto vencido / Merma">Producto vencido / Merma</option><option value="Dañado / Avería">Dañado / Avería</option><option value="Retiro interno">Retiro interno</option></select>
+        <button type="submit" class="w-full py-3 rounded-xl bg-amber-500 text-tech-950 font-bold text-sm">Confirmar Baja en Inventario</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="users-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm overflow-y-auto">
+    <div class="glass-panel max-w-md w-full rounded-3xl p-6 space-y-4 border-blue-400/40 my-auto">
+      <div class="flex items-center justify-between"><h3 class="font-display text-lg font-bold text-white">Administradores</h3><button onclick="closeModal('users-modal')" class="text-slate-400"><i data-lucide="x" class="w-5 h-5"></i></button></div>
+      <form onsubmit="handleCreateUser(event)" class="space-y-2.5 text-xs bg-tech-950/80 p-4 rounded-2xl border border-slate-800">
+        <input id="usr-nombre" type="text" required placeholder="Nombre completo" class="w-full px-3 py-2.5 rounded-xl bg-tech-900 border border-slate-700 text-white" />
+        <input id="usr-usuario" type="text" required placeholder="Usuario o correo" class="w-full px-3 py-2.5 rounded-xl bg-tech-900 border border-slate-700 text-white" />
+        <input id="usr-pass" type="password" required minlength="4" placeholder="Contraseña (mín. 4)" class="w-full px-3 py-2.5 rounded-xl bg-tech-900 border border-slate-700 text-white" />
+        <button id="usr-submit-btn" type="submit" class="w-full py-2.5 rounded-xl btn-electric text-white font-bold text-xs">Crear Administrador</button>
+      </form>
+      <div id="users-list" class="space-y-2 max-h-48 overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <div id="settings-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm overflow-y-auto">
+    <div class="glass-panel max-w-md w-full rounded-3xl p-6 space-y-3 border-cyan-400/40 my-auto">
+      <div class="flex items-center justify-between"><h3 class="font-display text-lg font-bold text-white">Datos de la Tienda</h3><button onclick="closeModal('settings-modal')" class="text-slate-400"><i data-lucide="x" class="w-5 h-5"></i></button></div>
+      <form onsubmit="handleSaveSettings(event)" class="space-y-2.5 text-xs">
+        <div class="grid grid-cols-2 gap-2.5"><input id="set-n1" type="text" required class="w-full px-3 py-2.5 rounded-xl bg-tech-950 border border-slate-700 text-white" /><input id="set-n2" type="text" required class="w-full px-3 py-2.5 rounded-xl bg-tech-950 border border-slate-700 text-white" /></div>
+        <input id="set-sucursal" type="text" required class="w-full px-3 py-2.5 rounded-xl bg-tech-950 border border-slate-700 text-white" />
+        <input id="set-dir" type="text" required class="w-full px-3 py-2.5 rounded-xl bg-tech-950 border border-slate-700 text-white" />
+        <div class="grid grid-cols-2 gap-2.5"><input id="set-wa" type="text" required class="w-full px-3 py-2.5 rounded-xl bg-tech-950 border border-slate-700 text-white" /><input id="set-tel" type="text" required class="w-full px-3 py-2.5 rounded-xl bg-tech-950 border border-slate-700 text-white" /></div>
+        <input id="set-hor" type="text" required class="w-full px-3 py-2.5 rounded-xl bg-tech-950 border border-slate-700 text-white" />
+        <input id="set-pagos" type="text" required class="w-full px-3 py-2.5 rounded-xl bg-tech-950 border border-slate-700 text-white" />
+        <button id="set-submit-btn" type="submit" class="w-full py-3 rounded-xl btn-electric text-white font-bold text-sm">Guardar Cambios</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="publish-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm overflow-y-auto">
+    <div class="glass-panel max-w-md w-full rounded-3xl p-6 space-y-3 border-cyan-400/40 my-auto">
+      <div class="flex items-center justify-between"><h3 class="font-display text-lg font-bold text-white">Publicar Mercancía</h3><button onclick="closeModal('publish-modal')" class="text-slate-400"><i data-lucide="x" class="w-5 h-5"></i></button></div>
+      <form onsubmit="handlePublishProduct(event)" class="space-y-2.5 text-xs">
+        <input id="pub-name" type="text" required placeholder="Nombre del Producto *" class="w-full px-3 py-2.5 rounded-xl bg-tech-950 border border-slate-700 text-white" />
+        <div class="grid grid-cols-2 gap-2.5"><input id="pub-sku" type="text" placeholder="SKU" class="w-full px-3 py-2.5 rounded-xl bg-tech-950 border border-slate-700 text-white" /><select id="pub-cat" class="w-full px-3 py-2.5 rounded-xl bg-tech-950 border border-slate-700 text-white"><option value="alimentos">Alimentos</option><option value="bebidas">Bebidas</option><option value="varios">Varios</option></select></div>
+        <div class="grid grid-cols-2 gap-2.5"><input id="pub-retail" type="number" step="0.01" min="0.01" required placeholder="Precio Menor *" class="w-full px-3 py-2.5 rounded-xl bg-tech-950 border border-slate-700 text-white" /><input id="pub-retail-unit" type="text" value="Unidad" class="w-full px-3 py-2.5 rounded-xl bg-tech-950 border border-slate-700 text-white" /></div>
+        <div class="grid grid-cols-2 gap-2.5"><input id="pub-wholesale" type="number" step="0.01" min="0.01" required placeholder="Precio Mayor *" class="w-full px-3 py-2.5 rounded-xl bg-tech-950 border border-slate-700 text-white" /><input id="pub-wholesale-unit" type="text" value="Caja x12" class="w-full px-3 py-2.5 rounded-xl bg-tech-950 border border-slate-700 text-white" /></div>
+        <div class="grid grid-cols-3 gap-2.5"><input id="pub-stock" type="number" min="1" value="100" class="w-full px-3 py-2.5 rounded-xl bg-tech-950 border border-slate-700 text-white" /><div class="col-span-2 flex gap-1.5"><input id="pub-img" type="text" placeholder="URL o cámara →" class="flex-1 min-w-0 px-3 py-2.5 rounded-xl bg-tech-950 border border-slate-700 text-white" /><label class="px-3 py-2.5 rounded-xl bg-tech-800 border border-cyan-400/40 text-tech-cyan cursor-pointer flex items-center"><i data-lucide="camera" class="w-4 h-4"></i><input type="file" accept="image/*" onchange="handleImageFile(event)" class="hidden" /></label></div></div>
+        <img id="pub-img-preview" src="" class="hidden w-full h-24 object-cover rounded-xl border border-cyan-400/30" />
+        <button id="pub-submit-btn" type="submit" class="w-full py-3 rounded-xl btn-electric text-white font-bold text-sm">Publicar en Tienda</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="edit-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm overflow-y-auto">
+    <div class="glass-panel max-w-md w-full rounded-3xl p-6 space-y-3 border-cyan-400/40 my-auto">
+      <div class="flex items-center justify-between"><h3 class="font-display text-lg font-bold text-white">Editar Producto</h3><button onclick="closeModal('edit-modal')" class="text-slate-400"><i data-lucide="x" class="w-5 h-5"></i></button></div>
+      <form onsubmit="handleEditProduct(event)" class="space-y-2.5 text-xs">
+        <input id="edit-id" type="hidden" />
+        <div><label class="block text-[10px] font-mono text-slate-400 mb-1">NOMBRE DEL PRODUCTO *</label><input id="edit-name" type="text" required placeholder="Nombre del Producto *" class="w-full px-3 py-2.5 rounded-xl bg-tech-950 border border-slate-700 text-white" /></div>
+        <div class="grid grid-cols-2 gap-2.5"><div><label class="block text-[10px] font-mono text-slate-400 mb-1">SKU</label><input id="edit-sku" type="text" placeholder="SKU" class="w-full px-3 py-2.5 rounded-xl bg-tech-950 border border-slate-700 text-white" /></div><div><label class="block text-[10px] font-mono text-slate-400 mb-1">CATEGORÍA</label><select id="edit-cat" class="w-full px-3 py-2.5 rounded-xl bg-tech-950 border border-slate-700 text-white"><option value="alimentos">Alimentos</option><option value="bebidas">Bebidas</option><option value="varios">Varios</option></select></div></div>
+        <div class="grid grid-cols-2 gap-2.5"><div><label class="block text-[10px] font-mono text-slate-400 mb-1">PRECIO MENOR *</label><input id="edit-retail" type="number" step="0.01" min="0.01" required placeholder="Precio Menor *" class="w-full px-3 py-2.5 rounded-xl bg-tech-950 border border-slate-700 text-white" /></div><div><label class="block text-[10px] font-mono text-slate-400 mb-1">UNIDAD MENOR</label><input id="edit-retail-unit" type="text" placeholder="Unidad" class="w-full px-3 py-2.5 rounded-xl bg-tech-950 border border-slate-700 text-white" /></div></div>
+        <div class="grid grid-cols-2 gap-2.5"><div><label class="block text-[10px] font-mono text-slate-400 mb-1">PRECIO MAYOR *</label><input id="edit-wholesale" type="number" step="0.01" min="0.01" required placeholder="Precio Mayor *" class="w-full px-3 py-2.5 rounded-xl bg-tech-950 border border-slate-700 text-white" /></div><div><label class="block text-[10px] font-mono text-slate-400 mb-1">UNIDAD MAYOR</label><input id="edit-wholesale-unit" type="text" placeholder="Caja x12" class="w-full px-3 py-2.5 rounded-xl bg-tech-950 border border-slate-700 text-white" /></div></div>
+        <div class="grid grid-cols-3 gap-2.5"><div><label class="block text-[10px] font-mono text-slate-400 mb-1">STOCK</label><input id="edit-stock" type="number" min="0" step="1" required class="w-full px-3 py-2.5 rounded-xl bg-tech-950 border border-slate-700 text-white" /></div><div class="col-span-2"><label class="block text-[10px] font-mono text-slate-400 mb-1">IMAGEN (URL O CÁMARA)</label><div class="flex gap-1.5"><input id="edit-img" type="text" placeholder="URL o cámara →" oninput="updateEditImgPreview(this.value)" class="flex-1 min-w-0 px-3 py-2.5 rounded-xl bg-tech-950 border border-slate-700 text-white" /><label class="px-3 py-2.5 rounded-xl bg-tech-800 border border-cyan-400/40 text-tech-cyan cursor-pointer flex items-center"><i data-lucide="camera" class="w-4 h-4"></i><input type="file" accept="image/*" onchange="handleEditImageFile(event)" class="hidden" /></label></div></div></div>
+        <img id="edit-img-preview" src="" class="hidden w-full h-24 object-cover rounded-xl border border-cyan-400/30" />
+        <p id="edit-error" class="hidden text-rose-400 text-[11px] font-semibold"></p>
+        <button id="edit-submit-btn" type="submit" class="w-full py-3 rounded-xl btn-electric text-white font-bold text-sm">Guardar Cambios</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="cart-overlay" onclick="toggleCart()" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden"></div>
+  <aside id="cart-drawer" class="fixed bottom-0 md:top-0 right-0 w-full md:max-w-md h-[88dvh] md:h-full bg-tech-900 border-t md:border-t-0 md:border-l border-cyan-400/30 rounded-t-3xl md:rounded-none z-50 transform translate-y-full md:translate-y-0 md:translate-x-full transition-transform duration-300 flex flex-col shadow-2xl">
+    <div class="p-4 border-b border-cyan-500/20 flex items-center justify-between bg-tech-950/70"><div><span id="cart-mode-badge" class="font-mono text-[10px] px-2 py-0.5 rounded bg-blue-500/20 text-blue-300">TARIFA: POR MENOR</span><h3 class="font-display text-lg font-bold text-white">Tu Pedido Actual</h3></div><button onclick="toggleCart()" class="p-2 rounded-xl bg-tech-800 text-slate-300"><i data-lucide="x" class="w-5 h-5"></i></button></div>
+    <div id="cart-items" class="flex-1 overflow-y-auto p-4 space-y-2.5"></div>
+    <div class="p-4 border-t border-cyan-500/20 bg-tech-950/95 space-y-3 pb-[calc(1rem+env(safe-area-inset-bottom))]">
+      <div class="grid grid-cols-2 gap-2"><input id="customer-name" type="text" placeholder="Nombre / Negocio" class="px-3 py-2 rounded-xl bg-tech-900 border border-slate-700 text-xs text-white" /><select id="delivery-type" class="px-3 py-2 rounded-xl bg-tech-900 border border-slate-700 text-xs text-white"><option value="Retiro en Tienda">Retiro en Tienda</option><option value="Envío / Delivery">Envío / Delivery</option></select></div>
+      <div class="flex justify-between items-center"><span class="text-xs text-slate-400">Total Estimado:</span><span id="cart-total-display" class="font-mono text-2xl font-bold text-tech-cyan">$0.00</span></div>
+      <button onclick="sendWhatsAppOrder()" class="w-full py-3 rounded-xl bg-emerald-500 text-tech-950 font-bold text-sm flex items-center justify-center gap-2"><i data-lucide="message-circle" class="w-5 h-5"></i>Enviar Pedido por WhatsApp</button>
+      <button onclick="generateInStoreTicket()" class="w-full py-2.5 rounded-xl bg-tech-800 border border-cyan-400/30 text-white font-semibold text-xs flex items-center justify-center gap-2"><i data-lucide="ticket" class="w-4 h-4 text-tech-cyan"></i>Generar Ticket Caja Presencial</button>
+    </div>
+  </aside>
+
+  <div id="ticket-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80"><div class="glass-panel max-w-sm w-full rounded-3xl p-6 text-center space-y-4"><h4 id="ticket-code" class="font-mono text-3xl font-bold text-white tracking-widest">NX-0000</h4><p id="ticket-summary" class="text-xs text-slate-300 bg-tech-950 p-3 rounded-xl font-mono text-left whitespace-pre-line max-h-40 overflow-y-auto"></p><button onclick="closeModal('ticket-modal')" class="btn-electric w-full py-2.5 rounded-xl text-sm font-semibold text-white">Cerrar</button></div></div>
+  <div id="install-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80"><div class="glass-panel max-w-sm w-full rounded-3xl p-6 space-y-4"><h4 class="font-display text-lg font-bold text-white">Instalar como App</h4><p class="text-xs text-slate-300">Android Chrome: Menú ⋮ → <em>Instalar aplicación</em>.<br>iPhone Safari: Compartir → <em>Agregar a inicio</em>.</p><button onclick="closeModal('install-modal')" class="btn-electric w-full py-2.5 rounded-xl text-sm font-semibold text-white">Entendido</button></div></div>
+  <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-tech-800 border border-tech-cyan/60 text-white text-xs font-mono shadow-2xl hidden items-center gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i><span id="toast-msg">Listo</span></div>
+
+  <script>
+    const CFG=window.SITE_CONFIG||{},CURRENCY=CFG.negocio?.moneda||"$",PREFIJO=CFG.negocio?.prefijoTicket||"NX",TOKEN_KEY="nexabasto_admin_jwt",API="/.netlify/functions/catalog";
+    let WA_NUM=CFG.contacto?.whatsappNumero||"",STORE_NAME=CFG.negocio?.nombreCompleto||"Tienda",CURRENT_ADMIN_USER="";
+    let STORE_DATA={nombreParte1:CFG.negocio?.nombreParte1||"",nombreParte2:CFG.negocio?.nombreParte2||"",nombreCompleto:STORE_NAME,nombreSucursal:CFG.tienda?.nombreSucursal||"",direccion:CFG.tienda?.direccion||"",horario:CFG.tienda?.horario||"",pagos:CFG.tienda?.pagos||"Efectivo y Tarjetas",whatsappNumero:WA_NUM,telefonoVisible:CFG.contacto?.telefonoVisible||""};
+    let products=CFG.productosFallback||[],operations=[],pricingMode='retail',activeCategory='all',adminFilter='all',opsPeriod='today',payFilter='all',logFilter='all',cart={},deferredPrompt=null,isAdmin=false;
+
+    const getByPath=(o,p)=>p.split('.').reduce((a,k)=>(a&&a[k]!==undefined?a[k]:""),o);
+    function hydrateConfig(){
+      if(CFG.negocio?.tituloApp)document.title=CFG.negocio.tituloApp;
+      document.querySelectorAll('[data-cfg]').forEach(el=>el.textContent=getByPath(CFG,el.getAttribute('data-cfg')));
+      if(CFG.inicio?.imagenBanner)document.getElementById('home-banner-img').src=CFG.inicio.imagenBanner;
+      if(CFG.tienda?.imagen)document.getElementById('store-img').src=CFG.tienda.imagen;
+      if(CFG.tienda?.imagenWhatsapp)document.getElementById('wa-img').src=CFG.tienda.imagenWhatsapp;
+      updateWaHref();
+    }
+    function applyLiveSettings(s){
+      if(!s)return; STORE_DATA={...STORE_DATA,...s}; WA_NUM=STORE_DATA.whatsappNumero||WA_NUM; STORE_NAME=STORE_DATA.nombreCompleto||(STORE_DATA.nombreParte1+STORE_DATA.nombreParte2);
+      document.title=`${STORE_NAME} | Tienda`;
+      ['ui-n1','ui-n2','ui-fullname','ui-sucursal','ui-dir','ui-hor','ui-pagos','ui-tel'].forEach((id,i)=>{const ks=['nombreParte1','nombreParte2','nombreCompleto','nombreSucursal','direccion','horario','pagos','telefonoVisible'];document.getElementById(id).textContent=STORE_DATA[ks[i]]||(id==='ui-fullname'?STORE_NAME:'');});
+      updateWaHref();
+    }
+    const updateWaHref=()=>document.getElementById('store-wa-btn').href=`https://wa.me/${WA_NUM}?text=${encodeURIComponent(`Hola, te escribo desde la tienda ${STORE_NAME}.`)}`;
+    const getAdminToken=()=>localStorage.getItem(TOKEN_KEY);
+
+    async function loadCatalog(){
+      const t=getAdminToken(),h=t?{'Authorization':`Bearer ${t}`}:{};
+      try{
+        const r=await fetch(API,{headers:h}); if(!r.ok)throw 0;
+        const d=await r.json(); products=d.products||products; if(d.settings)applyLiveSettings(d.settings);
+        isAdmin=Boolean(d.isAdmin&&d.user);
+        if(isAdmin){operations=d.operations||[];applyAdminUI(d.user);renderSalesView();renderLogsView();}
+        else{if(t)localStorage.removeItem(TOKEN_KEY);applyPublicUI();}
+      }catch{applyPublicUI();}
+      renderProducts(); renderAdminInventory(); renderCart();
+    }
+    async function handleAdminLogin(e){
+      e.preventDefault(); const u=document.getElementById('login-user').value.trim(),p=document.getElementById('login-pass').value,eb=document.getElementById('login-error'),btn=document.getElementById('login-submit-btn');
+      eb.classList.add('hidden'); btn.disabled=true; btn.textContent="Verificando...";
+      try{
+        const r=await fetch('/.netlify/functions/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({usuario:u,password:p})});
+        const d=await r.json(); if(!r.ok){eb.textContent=d.error||"Error";eb.classList.remove('hidden');return;}
+        localStorage.setItem(TOKEN_KEY,d.token); await loadCatalog(); showToast("Modo Admin Activado");
+      }catch{eb.textContent="Error de conexión.";eb.classList.remove('hidden');}
+      finally{btn.disabled=false;btn.innerHTML=`<i data-lucide="log-in" class="w-4 h-4"></i><span>Ingresar a Inventario</span>`;lucide.createIcons();}
+    }
+    function applyAdminUI(u){isAdmin=true;CURRENT_ADMIN_USER=String(u?.usuario||"").toLowerCase();document.getElementById('admin-login-box').classList.add('hidden');document.getElementById('admin-panel-box').classList.remove('hidden');document.getElementById('admin-name-display').textContent=u?.nombre||"Administrador";document.getElementById('top-role-badge').textContent="MODO ADMIN · v6.3";updateAdminCounters();}
+    function applyPublicUI(){isAdmin=false;CURRENT_ADMIN_USER="";operations=[];document.getElementById('admin-login-box').classList.remove('hidden');document.getElementById('admin-panel-box').classList.add('hidden');document.getElementById('top-role-badge').textContent="TIENDA ACTIVA · v6.3";}
+    function updateAdminCounters(){const act=products.filter(p=>p.activo!==false&&Number(p.stock)>0).length;document.getElementById('admin-count-total').textContent=products.length;document.getElementById('admin-count-active').textContent=act;document.getElementById('admin-count-inactive').textContent=products.length-act;}
+    function logoutAdmin(){localStorage.removeItem(TOKEN_KEY);document.getElementById('login-pass').value="";isAdmin=false;loadCatalog();showToast("Sesión cerrada");}
+
+    function switchAdminSub(sub){
+      document.querySelectorAll('.admin-subview').forEach(v=>v.classList.remove('active'));
+      document.getElementById(`asub-${sub}`).classList.add('active');
+      document.querySelectorAll('.asub-btn').forEach(b=>b.className=b.dataset.asub===sub?"asub-btn py-2.5 px-2 rounded-xl text-xs font-bold bg-tech-electric text-white flex items-center justify-center gap-1.5 relative":"asub-btn py-2.5 px-2 rounded-xl text-xs font-bold bg-tech-950 text-slate-300 border border-slate-800 flex items-center justify-center gap-1.5 relative");
+      if(sub==='sales')renderSalesView(); if(sub==='logs')renderLogsView();
+    }
+    function isInPeriod(iso){if(opsPeriod==='all')return true;const d=new Date(iso),n=new Date();return opsPeriod==='today'?d.toDateString()===n.toDateString():(n-d)<=604800000;}
+    function setOpsPeriod(p){opsPeriod=p;document.querySelectorAll('.op-period').forEach(b=>b.className=b.dataset.op===p?"op-period px-3.5 py-1.5 rounded-full text-xs font-semibold bg-cyan-500/20 text-tech-cyan border border-cyan-400/50":"op-period px-3.5 py-1.5 rounded-full text-xs font-semibold bg-tech-950 text-slate-300 border border-slate-700");renderSalesView();}
+    function setPayFilter(f){payFilter=f;document.querySelectorAll('.pf-btn').forEach(b=>b.className=b.dataset.pf===f?"pf-btn px-3 py-1 rounded-full text-[11px] font-semibold bg-cyan-500/20 text-tech-cyan border border-cyan-400/50":"pf-btn px-3 py-1 rounded-full text-[11px] font-semibold bg-tech-950 text-slate-300 border border-slate-700");renderSalesView();}
+    const fmtDate=(iso)=>new Date(iso).toLocaleString([],{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+
+    function renderSalesView(){
+      const sp=operations.filter(o=>o.type==="venta"&&o.status==="pagado"&&isInPeriod(o.date)),cash=sp.filter(s=>s.paymentMethod==="Efectivo"),card=sp.filter(s=>s.paymentMethod==="Tarjeta"),pend=operations.filter(o=>o.status==="pendiente"),sum=a=>a.reduce((x,y)=>x+Number(y.total||0),0);
+      document.getElementById('kpi-total-sales').textContent=`${CURRENCY}${sum(sp).toFixed(2)}`;document.getElementById('kpi-total-count').textContent=`${sp.length} ventas`;
+      document.getElementById('kpi-cash-total').textContent=`${CURRENCY}${sum(cash).toFixed(2)}`;document.getElementById('kpi-cash-count').textContent=`${cash.length} pagos`;
+      document.getElementById('kpi-card-total').textContent=`${CURRENCY}${sum(card).toFixed(2)}`;document.getElementById('kpi-card-count').textContent=`${card.length} pagos`;
+      document.getElementById('kpi-pending-count').textContent=pend.length;
+      const pb=document.getElementById('pending-badge');if(pend.length){pb.textContent=pend.length;pb.classList.remove('hidden');}else pb.classList.add('hidden');
+      const pBox=document.getElementById('pending-orders-box');
+      if(pend.length){
+        pBox.classList.remove('hidden');
+        document.getElementById('pending-orders-list').innerHTML=pend.map(o=>`<div class="p-3 rounded-xl bg-tech-950 border border-amber-400/30 space-y-2"><div class="flex justify-between text-xs"><span class="font-mono font-bold text-amber-300">${o.ticketCode||'PEDIDO'} · ${o.customerName}</span><span class="font-mono font-bold text-white">${CURRENCY}${Number(o.total||0).toFixed(2)}</span></div><p class="text-[11px] text-slate-300">${(o.itemsDetail||[]).map(i=>`${i.qty}x ${i.name}`).join(', ')}</p><div class="flex gap-2"><button onclick="processPendingTicket(${o.id},'collect_ticket','Efectivo')" class="flex-1 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[11px] font-bold">Cobrar Efectivo</button><button onclick="processPendingTicket(${o.id},'collect_ticket','Tarjeta')" class="flex-1 py-1.5 rounded-lg bg-cyan-500/20 border border-cyan-400/40 text-tech-cyan text-[11px] font-bold">Cobrar Tarjeta</button><button onclick="processPendingTicket(${o.id},'cancel_ticket')" class="px-2.5 py-1.5 rounded-lg bg-rose-500/15 text-rose-400 text-[11px]">Anular</button></div></div>`).join('');
+      }else pBox.classList.add('hidden');
+      const shown=sp.filter(s=>payFilter==='all'||s.paymentMethod===payFilter);
+      document.getElementById('sales-list').innerHTML=shown.length?shown.map(s=>`<div class="p-3 rounded-xl bg-tech-950 border border-slate-800 flex items-center justify-between gap-2"><div class="min-w-0 flex-1"><div class="flex items-center gap-1.5"><span class="px-2 py-0.5 rounded font-mono text-[9px] font-bold ${s.paymentMethod==='Tarjeta'?'bg-cyan-500/20 text-tech-cyan':'bg-emerald-500/20 text-emerald-300'}">${(s.paymentMethod||'Efectivo').toUpperCase()}</span><span class="text-[10px] font-mono text-slate-400">${s.channel||'Presencial'} · ${fmtDate(s.date)}</span></div><p class="text-xs font-semibold text-white truncate mt-1">${s.customerName||'Mostrador'} — ${(s.itemsDetail||[]).map(i=>`${i.qty}x ${i.name}`).join(', ')}</p></div><span class="font-mono text-sm font-bold text-emerald-400 shrink-0">${CURRENCY}${Number(s.total||0).toFixed(2)}</span></div>`).join(''):`<p class="text-xs text-slate-400 text-center py-6">Sin ventas en este filtro.</p>`;
+      lucide.createIcons();
+    }
+
+    function openSaleModal(){
+      const act=products.filter(p=>p.activo!==false&&Number(p.stock)>0);if(!act.length)return showToast("Sin stock disponible");
+      document.getElementById('sale-product').innerHTML=act.map(p=>`<option value="${p.id}">[${p.sku}] ${p.name} (Stock:${p.stock})</option>`).join('');
+      document.getElementById('sale-qty').value=1;updateSalePreview();openModal('sale-modal');
+    }
+    function updateSalePreview(){
+      const p=products.find(x=>Number(x.id)===Number(document.getElementById('sale-product').value)),q=Math.max(1,Number(document.getElementById('sale-qty').value)||1),m=document.getElementById('sale-mode').value;
+      if(p)document.getElementById('sale-total-preview').textContent=`${CURRENCY}${((m==='wholesale'?Number(p.wholesalePrice):Number(p.retailPrice))*q).toFixed(2)}`;
+    }
+    async function handleRegisterSale(e){
+      e.preventDefault();const t=getAdminToken();if(!t)return;
+      const btn=document.getElementById('sale-submit-btn');btn.disabled=true;btn.textContent="Registrando...";
+      try{
+        const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${t}`},body:JSON.stringify({opType:"venta",items:[{id:Number(document.getElementById('sale-product').value),qty:Number(document.getElementById('sale-qty').value)}],pricingMode:document.getElementById('sale-mode').value,paymentMethod:document.getElementById('sale-pay').value,channel:document.getElementById('sale-channel').value,customerName:document.getElementById('sale-customer').value.trim()||"Mostrador"})});
+        const d=await r.json();if(!r.ok)return showToast(d.error||"Error");
+        products=d.products;operations=d.operations;updateAdminCounters();renderProducts();renderAdminInventory();renderSalesView();renderLogsView();closeModal('sale-modal');e.target.reset();showToast("Venta registrada");
+      }catch{showToast("Error de red");}finally{btn.disabled=false;btn.textContent="Confirmar Venta y Descontar Stock";}
+    }
+    async function processPendingTicket(id,opType,paymentMethod){
+      const t=getAdminToken();if(!t)return;
+      const r=await fetch(API,{method:'PATCH',headers:{'Content-Type':'application/json','Authorization':`Bearer ${t}`},body:JSON.stringify({id,opType,paymentMethod})});
+      const d=await r.json();if(!r.ok)return showToast(d.error||"Error");
+      products=d.products;operations=d.operations;updateAdminCounters();renderProducts();renderAdminInventory();renderSalesView();renderLogsView();showToast(opType==='collect_ticket'?`Cobrado en ${paymentMethod}`:"Anulado");
+    }
+    async function clearAllOperations(){
+      if(!confirm("¿Limpiar toda la bitácora?"))return;const t=getAdminToken();if(!t)return;
+      const r=await fetch(API,{method:'DELETE',headers:{'Content-Type':'application/json','Authorization':`Bearer ${t}`},body:JSON.stringify({opType:"clear_ops"})});
+      const d=await r.json();if(r.ok){operations=d.operations;renderSalesView();renderLogsView();showToast("Bitácora limpia");}
+    }
+
+    function setLogFilter(f){logFilter=f;document.querySelectorAll('.lf-btn').forEach(b=>b.className=b.dataset.lf===f?"lf-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-cyan-500/20 text-tech-cyan border border-cyan-400/50":"lf-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-tech-950 text-slate-300 border border-slate-700");renderLogsView();}
+    function renderLogsView(){
+      document.getElementById('kpi-bajas-count').textContent=operations.filter(o=>o.type==="baja").length;
+      const flt=operations.filter(o=>logFilter==='all'||(logFilter==='baja'&&o.type==='baja')||(logFilter==='venta'&&o.type==='venta')||(logFilter==='movimientos'&&['alta','edicion','reposicion','eliminacion','ajuste_tienda'].includes(o.type)));
+      const map={venta:'bg-emerald-500/20 text-emerald-300',baja:'bg-rose-500/20 text-rose-300',alta:'bg-blue-500/20 text-blue-300',edicion:'bg-sky-500/20 text-sky-300',reposicion:'bg-cyan-500/20 text-tech-cyan',eliminacion:'bg-rose-900/40 text-rose-300',ticket_pendiente:'bg-amber-500/20 text-amber-300',pedido_anulado:'bg-slate-700 text-slate-300',ajuste_tienda:'bg-indigo-500/20 text-indigo-300'};
+      document.getElementById('logs-list').innerHTML=flt.length?flt.map(o=>`<div class="p-3.5 rounded-2xl glass-card flex items-start justify-between gap-3"><div class="min-w-0 flex-1"><div class="flex items-center gap-2 flex-wrap"><span class="px-2 py-0.5 rounded font-mono text-[9px] font-bold ${map[o.type]||'bg-slate-800'}">${(o.type||'OP').toUpperCase()}</span><span class="font-mono text-[10px] text-slate-400">${fmtDate(o.date)}</span>${o.adminUser?`<span class="font-mono text-[10px] text-cyan-300">· ${o.adminUser}</span>`:''}</div><p class="text-xs text-white mt-1">${o.summary||o.productName}</p></div>${o.total?`<span class="font-mono text-xs font-bold ${o.type==='baja'?'text-rose-400':'text-emerald-400'} shrink-0">${CURRENCY}${Number(o.total).toFixed(2)}</span>`:''}</div>`).join(''):`<p class="text-xs text-slate-400 text-center py-8">Sin operaciones registradas.</p>`;
+    }
+    function exportOperationsCSV(){
+      if(!operations.length)return showToast("Sin operaciones");
+      const h=["Fecha","Tipo","Estado","Pago","Canal","Monto","Unidades","Detalle","Responsable"];
+      const r=operations.map(o=>[new Date(o.date).toLocaleString(),o.type||"",o.status||"",o.paymentMethod||"",o.channel||"",o.total??"",o.units||"",`"${String(o.summary||"").replace(/"/g,'""')}"`,o.adminUser||o.customerName||""].join(","));
+      const b=new Blob(["\uFEFF"+[h.join(","),...r].join("\n")],{type:"text/csv;charset=utf-8;"}),u=URL.createObjectURL(b),a=document.createElement("a");
+      a.href=u;a.download=`operaciones-${new Date().toISOString().slice(0,10)}.csv`;document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(u);showToast("CSV descargado");
+    }
+
+    function openBajaModal(id,name){document.getElementById('baja-id').value=id;document.getElementById('baja-product-name').textContent=name;openModal('baja-modal');}
+    async function confirmBaja(e){e.preventDefault();await adminToggleStatus(Number(document.getElementById('baja-id').value),true,document.getElementById('baja-motivo').value);closeModal('baja-modal');}
+    async function openUsersModal(){openModal('users-modal');const t=getAdminToken();if(!t)return;const r=await fetch('/.netlify/functions/users',{headers:{'Authorization':`Bearer ${t}`}});const d=await r.json();if(r.ok)renderUsersList(d.users||[]);}
+    function renderUsersList(us){document.getElementById('users-list').innerHTML=us.map(u=>{const im=u.origen==="netlify",is=String(u.usuario||"").toLowerCase()===CURRENT_ADMIN_USER;return `<div class="p-3 rounded-xl bg-tech-950 border border-slate-800 flex justify-between items-center gap-2"><div><p class="text-xs font-bold text-white">${u.nombre}</p><p class="text-[11px] font-mono text-slate-400">${u.usuario}</p></div><div class="flex items-center gap-2"><span class="px-2 py-0.5 rounded font-mono text-[9px] ${im?'bg-amber-500/20 text-amber-300':'bg-cyan-500/20 text-tech-cyan'}">${im?'MAESTRO':'PANEL'}</span>${!im&&!is?`<button onclick="deleteAdminUser(decodeURIComponent('${encodeURIComponent(u.usuario)}'))" class="p-1 text-rose-400"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>`:''}</div></div>`;}).join('');lucide.createIcons();}
+    async function handleCreateUser(e){e.preventDefault();const t=getAdminToken();if(!t)return;const r=await fetch('/.netlify/functions/users',{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${t}`},body:JSON.stringify({nombre:document.getElementById('usr-nombre').value.trim(),usuario:document.getElementById('usr-usuario').value.trim(),password:document.getElementById('usr-pass').value})});const d=await r.json();if(!r.ok)return showToast(d.error||"Error");renderUsersList(d.users);e.target.reset();showToast("Creado");}
+    async function deleteAdminUser(u){if(!confirm(`¿Quitar acceso a ${u}?`))return;const t=getAdminToken(),r=await fetch('/.netlify/functions/users',{method:'DELETE',headers:{'Content-Type':'application/json','Authorization':`Bearer ${t}`},body:JSON.stringify({usuario:u})}),d=await r.json();if(r.ok){renderUsersList(d.users);showToast("Eliminado");}}
+
+    function openSettingsModal(){['n1','n2','sucursal','dir','wa','tel','hor','pagos'].forEach((k,i)=>{const ks=['nombreParte1','nombreParte2','nombreSucursal','direccion','whatsappNumero','telefonoVisible','horario','pagos'];document.getElementById(`set-${k}`).value=STORE_DATA[ks[i]];});openModal('settings-modal');}
+    async function handleSaveSettings(e){e.preventDefault();const t=getAdminToken();if(!t)return;const n1=document.getElementById('set-n1').value,n2=document.getElementById('set-n2').value;const r=await fetch(API,{method:'PUT',headers:{'Content-Type':'application/json','Authorization':`Bearer ${t}`},body:JSON.stringify({nombreParte1:n1,nombreParte2:n2,nombreCompleto:(n1+n2).trim(),nombreSucursal:document.getElementById('set-sucursal').value.trim(),direccion:document.getElementById('set-dir').value.trim(),whatsappNumero:document.getElementById('set-wa').value.trim(),telefonoVisible:document.getElementById('set-tel').value.trim(),horario:document.getElementById('set-hor').value.trim(),pagos:document.getElementById('set-pagos').value.trim()})});const d=await r.json();if(r.ok){applyLiveSettings(d.settings);if(d.operations){operations=d.operations;renderLogsView();}closeModal('settings-modal');showToast("Actualizado");}}
+
+    function openPublishModal(){document.getElementById('pub-img-preview').classList.add('hidden');openModal('publish-modal');}
+    function handleImageFile(ev){const f=ev.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=e=>{const im=new Image();im.onload=()=>{const s=Math.min(1,600/im.width),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);const d=c.toDataURL('image/jpeg',.78);document.getElementById('pub-img').value=d;const pv=document.getElementById('pub-img-preview');pv.src=d;pv.classList.remove('hidden');showToast("Foto lista");};im.src=e.target.result;};rd.readAsDataURL(f);}
+    async function handlePublishProduct(e){e.preventDefault();const t=getAdminToken();if(!t)return;const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${t}`},body:JSON.stringify({name:document.getElementById('pub-name').value.trim(),sku:document.getElementById('pub-sku').value.trim(),category:document.getElementById('pub-cat').value,retailPrice:document.getElementById('pub-retail').value,retailUnit:document.getElementById('pub-retail-unit').value.trim(),wholesalePrice:document.getElementById('pub-wholesale').value,wholesaleUnit:document.getElementById('pub-wholesale-unit').value.trim(),stock:document.getElementById('pub-stock').value,img:document.getElementById('pub-img').value.trim()})});const d=await r.json();if(r.ok){products=d.products;if(d.operations){operations=d.operations;renderLogsView();}updateAdminCounters();renderProducts();renderAdminInventory();closeModal('publish-modal');e.target.reset();showToast("Publicado");}}
+    function openEditModal(id){
+      const p=products.find(x=>Number(x.id)===Number(id));if(!p)return;
+      document.getElementById('edit-id').value=p.id;
+      document.getElementById('edit-name').value=p.name||'';
+      document.getElementById('edit-sku').value=p.sku||'';
+      document.getElementById('edit-cat').value=['alimentos','bebidas','varios'].includes(p.category)?p.category:'varios';
+      document.getElementById('edit-retail').value=Number(p.retailPrice).toFixed(2);
+      document.getElementById('edit-retail-unit').value=p.retailUnit||'Unidad';
+      document.getElementById('edit-wholesale').value=Number(p.wholesalePrice).toFixed(2);
+      document.getElementById('edit-wholesale-unit').value=p.wholesaleUnit||'Caja x12';
+      document.getElementById('edit-stock').value=Number(p.stock)||0;
+      document.getElementById('edit-img').value=p.img||'';
+      updateEditImgPreview(p.img||'');
+      const err=document.getElementById('edit-error');err.textContent='';err.classList.add('hidden');
+      openModal('edit-modal');
+    }
+    function updateEditImgPreview(url){const pv=document.getElementById('edit-img-preview');if(url&&url.trim()){pv.src=url.trim();pv.classList.remove('hidden');}else{pv.src='';pv.classList.add('hidden');}}
+    function handleEditImageFile(ev){const f=ev.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=e=>{const im=new Image();im.onload=()=>{const s=Math.min(1,600/im.width),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);const d=c.toDataURL('image/jpeg',.78);document.getElementById('edit-img').value=d;updateEditImgPreview(d);showToast("Foto lista");};im.src=e.target.result;};rd.readAsDataURL(f);}
+    async function handleEditProduct(e){
+      e.preventDefault();
+      const t=getAdminToken();if(!t)return;
+      const err=document.getElementById('edit-error'),btn=document.getElementById('edit-submit-btn');
+      err.classList.add('hidden');btn.disabled=true;btn.textContent='Guardando...';
+      try{
+        const r=await fetch(API,{method:'PATCH',headers:{'Content-Type':'application/json','Authorization':`Bearer ${t}`},body:JSON.stringify({id:Number(document.getElementById('edit-id').value),action:'edit',name:document.getElementById('edit-name').value.trim(),sku:document.getElementById('edit-sku').value.trim(),category:document.getElementById('edit-cat').value,retailPrice:document.getElementById('edit-retail').value,retailUnit:document.getElementById('edit-retail-unit').value.trim(),wholesalePrice:document.getElementById('edit-wholesale').value,wholesaleUnit:document.getElementById('edit-wholesale-unit').value.trim(),stock:document.getElementById('edit-stock').value,img:document.getElementById('edit-img').value.trim()})});
+        const d=await r.json();
+        if(!r.ok){err.textContent=d.error||'No se pudo guardar.';err.classList.remove('hidden');return;}
+        products=d.products;if(d.operations){operations=d.operations;renderLogsView();}
+        updateAdminCounters();renderProducts();renderAdminInventory();renderCart();
+        closeModal('edit-modal');showToast("Producto actualizado");
+      }catch{err.textContent='Error de conexión.';err.classList.remove('hidden');}
+      finally{btn.disabled=false;btn.textContent='Guardar Cambios';}
+    }
+    async function adminToggleStatus(id,cur,motivo=""){const t=getAdminToken();if(!t)return;const r=await fetch(API,{method:'PATCH',headers:{'Content-Type':'application/json','Authorization':`Bearer ${t}`},body:JSON.stringify({id,action:cur?"deactivate":"activate",motivo,stock:cur?0:50})});const d=await r.json();if(r.ok){products=d.products;if(d.operations){operations=d.operations;renderLogsView();}updateAdminCounters();renderProducts();renderAdminInventory();showToast(cur?"Dado de baja":"Reactivado");}}
+    async function adminDeleteProduct(id){if(!confirm("¿Eliminar este producto?"))return;const t=getAdminToken();if(!t)return;const r=await fetch(API,{method:'DELETE',headers:{'Content-Type':'application/json','Authorization':`Bearer ${t}`},body:JSON.stringify({id})});const d=await r.json();if(r.ok){products=d.products;if(d.operations){operations=d.operations;renderLogsView();}updateAdminCounters();renderProducts();renderAdminInventory();showToast("Eliminado");}}
+
+    function setAdminFilter(f){adminFilter=f;document.querySelectorAll('.af-btn').forEach(b=>b.className=b.dataset.af===f?"af-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-cyan-500/20 text-tech-cyan border border-cyan-400/50":"af-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-tech-950 text-slate-300 border border-slate-700");renderAdminInventory();}
+    function renderAdminInventory(){
+      const el=document.getElementById('admin-inventory-list');if(!el||!isAdmin)return;
+      const q=(document.getElementById('admin-search')?.value||"").toLowerCase().trim();
+      const flt=products.filter(p=>{const act=p.activo!==false&&Number(p.stock)>0;return(adminFilter==='all'||(adminFilter==='active'&&act)||(adminFilter==='inactive'&&!act))&&(p.name.toLowerCase().includes(q)||p.sku.toLowerCase().includes(q));});
+      el.innerHTML=flt.map(p=>{const act=p.activo!==false&&Number(p.stock)>0;return `<div class="glass-card rounded-2xl p-4 flex flex-col justify-between gap-3 ${!act?'opacity-70 border-rose-500/40':''}"><div class="flex items-center gap-3"><img src="${p.img}" class="w-16 h-16 rounded-xl object-cover shrink-0 ${!act?'grayscale':''}" /><div class="min-w-0 flex-1"><div class="flex items-center gap-1.5"><span class="font-mono text-[10px] text-tech-cyan">${p.sku}</span><span class="px-1.5 py-0.5 rounded font-mono text-[9px] ${act?'bg-emerald-500/20 text-emerald-300':'bg-rose-600 text-white'}">${act?'STOCK:'+p.stock:'BAJA'}</span></div><p class="text-sm font-bold text-white truncate mt-0.5">${p.name}</p><p class="text-[11px] font-mono text-slate-400">Menor ${CURRENCY}${Number(p.retailPrice).toFixed(2)} · Mayor ${CURRENCY}${Number(p.wholesalePrice).toFixed(2)}</p></div></div><div class="flex items-center gap-2 pt-2 border-t border-slate-800"><button onclick="openEditModal(${p.id})" class="px-3 py-2 rounded-xl text-xs font-bold bg-cyan-500/15 border border-cyan-400/40 text-tech-cyan flex items-center gap-1"><i data-lucide="pencil" class="w-3.5 h-3.5"></i>Editar</button>${act?`<button onclick="openBajaModal(${p.id},decodeURIComponent('${encodeURIComponent(p.name)}'))" class="flex-1 py-2 rounded-xl text-xs font-bold bg-amber-500/20 border border-amber-400/40 text-amber-300">Dar de baja</button>`:`<button onclick="adminToggleStatus(${p.id},false)" class="flex-1 py-2 rounded-xl text-xs font-bold bg-emerald-500/20 border border-emerald-400/40 text-emerald-300">Reactivar</button>`}<button onclick="adminDeleteProduct(${p.id})" class="p-2 rounded-xl bg-rose-500/15 text-rose-400"><i data-lucide="trash-2" class="w-4 h-4"></i></button></div></div>`;}).join('');
+      lucide.createIcons();
+    }
+
+    const openModal=id=>{document.getElementById(id).classList.remove('hidden');document.getElementById(id).classList.add('flex');lucide.createIcons();};
+    const closeModal=id=>{document.getElementById(id).classList.add('hidden');document.getElementById(id).classList.remove('flex');};
+    function togglePasswordVisibility(){const i=document.getElementById('login-pass'),ic=document.getElementById('eye-icon'),p=i.type==='password';i.type=p?'text':'password';ic.setAttribute('data-lucide',p?'eye-off':'eye');lucide.createIcons();}
+    function switchTab(t){document.querySelectorAll('.app-view').forEach(v=>v.classList.remove('active'));document.getElementById(`view-${t}`).classList.add('active');document.querySelectorAll('.nav-tab').forEach(b=>{const on=b.dataset.tab===t;b.classList.toggle('text-tech-cyan',on);b.classList.toggle('text-slate-400',!on);});document.querySelectorAll('.desk-tab').forEach(b=>b.classList.toggle('text-tech-cyan',b.dataset.tab===t));window.scrollTo({top:0,behavior:'smooth'});}
+    function goToProducts(){switchTab('home');document.querySelectorAll('.nav-tab,.desk-tab').forEach(b=>{const on=b.dataset.tab==='products';if(b.classList.contains('nav-tab')){b.classList.toggle('text-tech-cyan',on);b.classList.toggle('text-slate-400',!on);}else b.classList.toggle('text-tech-cyan',on);});setTimeout(()=>document.getElementById('storefront-section').scrollIntoView({behavior:'smooth'}),60);}
+    const togglePricingMode=()=>setPricingMode(pricingMode==='retail'?'wholesale':'retail');
+    function setPricingMode(m){pricingMode=m;const w=m==='wholesale';document.getElementById('top-mode-text').textContent=w?"MAYOR":"MENOR";document.getElementById('cart-mode-badge').textContent=w?"TARIFA: AL POR MAYOR":"TARIFA: POR MENOR";document.getElementById('cat-mode-retail').className=!w?"py-2 px-3 rounded-lg text-xs font-semibold bg-tech-electric text-white":"py-2 px-3 rounded-lg text-xs font-semibold text-slate-300";document.getElementById('cat-mode-wholesale').className=w?"py-2 px-3 rounded-lg text-xs font-semibold bg-gradient-to-r from-cyan-500 to-blue-600 text-white":"py-2 px-3 rounded-lg text-xs font-semibold text-slate-300";renderProducts();renderCart();}
+    function setCategory(c){activeCategory=c;document.querySelectorAll('.cat-pill').forEach(b=>b.className=b.dataset.cat===c?"cat-pill px-4 py-1.5 rounded-full text-xs font-semibold bg-cyan-500/20 text-tech-cyan border border-cyan-400/50 shrink-0":"cat-pill px-4 py-1.5 rounded-full text-xs font-semibold bg-tech-950 text-slate-300 border border-slate-700 shrink-0");renderProducts();}
+    function renderProducts(){const g=document.getElementById('products-grid'),q=document.getElementById('search-input').value.toLowerCase().trim(),flt=products.filter(p=>(p.activo!==false&&Number(p.stock)>0)&&(activeCategory==='all'||p.category===activeCategory)&&(p.name.toLowerCase().includes(q)||p.sku.toLowerCase().includes(q)));g.innerHTML=flt.map(p=>{const w=pricingMode==='wholesale',pr=w?p.wholesalePrice:p.retailPrice,un=w?p.wholesaleUnit:p.retailUnit,qty=cart[p.id]||0;return `<article class="glass-card rounded-2xl overflow-hidden flex flex-col"><div class="relative h-36 sm:h-44 bg-tech-950"><img src="${p.img}" class="w-full h-full object-cover" loading="lazy" /><div class="absolute inset-0 bg-gradient-to-t from-tech-950/90 via-transparent to-transparent"></div><span class="absolute top-2 left-2 px-2 py-0.5 rounded bg-tech-950/85 border border-cyan-400/30 font-mono text-[9px] text-tech-cyan">${p.sku}</span><span class="absolute top-2 right-2 px-2 py-0.5 rounded bg-emerald-950/85 border border-emerald-400/30 font-mono text-[9px] text-emerald-300">STOCK:${p.stock}</span>${w?`<span class="absolute bottom-2 left-2 px-2 py-0.5 rounded bg-cyan-500 text-tech-950 font-mono text-[9px] font-bold">MAYORISTA</span>`:''}</div><div class="p-3 sm:p-4 flex-1 flex flex-col justify-between gap-2.5"><div><h3 class="font-display font-bold text-white text-xs sm:text-sm line-clamp-2">${p.name}</h3><div class="mt-1.5 flex items-baseline gap-1"><span class="font-mono text-base sm:text-xl font-bold text-white">${CURRENCY}${Number(pr).toFixed(2)}</span><span class="text-[10px] text-tech-cyan truncate">/ ${un}</span></div></div>${qty===0?`<button onclick="addToCart(${p.id})" class="w-full py-2 rounded-xl btn-electric text-white font-semibold text-xs flex items-center justify-center gap-1"><i data-lucide="plus" class="w-3.5 h-3.5"></i>Agregar</button>`:`<div class="flex items-center justify-between bg-tech-950 border border-tech-cyan/50 rounded-xl p-1"><button onclick="updateQty(${p.id},-1)" class="w-7 h-7 rounded-lg bg-tech-800 text-white">-</button><span class="font-mono text-xs font-bold text-tech-cyan">${qty}</span><button onclick="updateQty(${p.id},1)" class="w-7 h-7 rounded-lg bg-tech-electric text-white">+</button></div>`}</div></article>`;}).join('');lucide.createIcons();}
+    function addToCart(id){cart[id]=(cart[id]||0)+1;showToast("Agregado");renderProducts();renderCart();}
+    function updateQty(id,d){const n=(cart[id]||0)+d;if(n<=0)delete cart[id];else cart[id]=n;renderProducts();renderCart();}
+    function renderCart(){const c=document.getElementById('cart-items'),es=Object.entries(cart);let tot=0,cnt=0;if(!es.length)c.innerHTML=`<p class="text-center text-xs text-slate-400 py-12">Tu pedido está vacío.</p>`;else c.innerHTML=es.map(([id,q])=>{const p=products.find(x=>x.id===Number(id));if(!p)return "";const pr=pricingMode==='wholesale'?p.wholesalePrice:p.retailPrice,sub=pr*q;tot+=sub;cnt+=q;return `<div class="p-3 rounded-xl bg-tech-950 border border-slate-800 flex items-center gap-3"><img src="${p.img}" class="w-12 h-12 rounded-lg object-cover shrink-0"/><div class="flex-1 min-w-0"><p class="text-xs font-semibold text-white truncate">${p.name}</p><p class="text-[11px] font-mono text-slate-400">${CURRENCY}${Number(pr).toFixed(2)}</p></div><div class="flex flex-col items-end gap-1"><span class="font-mono text-xs font-bold text-tech-cyan">${CURRENCY}${sub.toFixed(2)}</span><div class="flex gap-1"><button onclick="updateQty(${p.id},-1)" class="w-6 h-6 rounded bg-tech-800 text-white text-xs">-</button><span class="font-mono text-xs">${q}</span><button onclick="updateQty(${p.id},1)" class="w-6 h-6 rounded bg-tech-electric text-white text-xs">+</button></div></div></div>`;}).join('');document.getElementById('cart-total-display').textContent=`${CURRENCY}${tot.toFixed(2)}`;document.getElementById('top-cart-badge').textContent=cnt;document.getElementById('bottom-cart-count').textContent=cnt;lucide.createIcons();}
+    function toggleCart(){const d=document.getElementById('cart-drawer'),o=document.getElementById('cart-overlay'),cl=d.classList.contains('translate-y-full');if(cl){d.classList.remove('translate-y-full','md:translate-x-full');o.classList.remove('hidden');}else{d.classList.add('translate-y-full','md:translate-x-full');o.classList.add('hidden');}}
+    function logCustomerPending(code,ch){const items=Object.entries(cart).map(([id,qty])=>({id:Number(id),qty}));if(!items.length)return;fetch(API,{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({opType:'ticket_pendiente',ticketCode:code,customerName:document.getElementById('customer-name').value.trim()||"Cliente Web",deliveryType:document.getElementById('delivery-type').value,channel:ch,pricingMode,items})}).then(r=>r.json()).then(d=>{if(isAdmin&&d.operations){operations=d.operations;renderSalesView();renderLogsView();}}).catch(()=>{});}
+    function sendWhatsAppOrder(){const es=Object.entries(cart);if(!es.length)return showToast("Agrega productos");const code=`WA-${Math.floor(1000+Math.random()*9000)}`;logCustomerPending(code,"WhatsApp");const nm=document.getElementById('customer-name').value.trim()||"Cliente Web",dl=document.getElementById('delivery-type').value;let tot=0;const ls=[`*PEDIDO ${code} - ${STORE_NAME}*`,`👤 Cliente: ${nm}`,`📦 Tarifa: ${pricingMode==='wholesale'?'MAYORISTA':'MINORISTA'}`,`🚚 Entrega: ${dl}`,`────────`];es.forEach(([id,q])=>{const p=products.find(x=>x.id===Number(id)),s=(pricingMode==='wholesale'?p.wholesalePrice:p.retailPrice)*q;tot+=s;ls.push(`• ${q}x ${p.name} = *${CURRENCY}${s.toFixed(2)}*`);});ls.push(`────────`,`💰 *TOTAL: ${CURRENCY}${tot.toFixed(2)}*`);window.open(`https://wa.me/${WA_NUM}?text=${encodeURIComponent(ls.join("\n"))}`,"_blank");}
+    function generateInStoreTicket(){const es=Object.entries(cart);if(!es.length)return showToast("Agrega productos");const code=`${PREFIJO}-${Math.floor(1000+Math.random()*9000)}`;logCustomerPending(code,"Presencial");let tot=0,tx=`TIENDA: ${STORE_NAME}\n`;es.forEach(([id,q])=>{const p=products.find(x=>x.id===Number(id)),s=(pricingMode==='wholesale'?p.wholesalePrice:p.retailPrice)*q;tot+=s;tx+=`${q}x [${p.sku}] ${CURRENCY}${s.toFixed(2)}\n`;});tx+=`-----------\nTOTAL: ${CURRENCY}${tot.toFixed(2)}`;document.getElementById('ticket-code').textContent=code;document.getElementById('ticket-summary').textContent=tx;openModal('ticket-modal');}
+    function showToast(m){const t=document.getElementById('toast');document.getElementById('toast-msg').textContent=m;t.classList.remove('hidden');t.classList.add('flex');setTimeout(()=>{t.classList.add('hidden');t.classList.remove('flex');},2300);}
+    window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;document.getElementById('btn-install-app').classList.remove('hidden');});
+    async function triggerInstall(){if(deferredPrompt){deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;}else openModal('install-modal');}
+    document.addEventListener('DOMContentLoaded',()=>{hydrateConfig();renderProducts();renderCart();loadCatalog();if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').then(reg=>{reg.update();document.getElementById('sw-status').textContent="Activo · v6.3";}).catch(()=>{});lucide.createIcons();});
+  </script>
+</body>
+</html>

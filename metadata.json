@@ -1,0 +1,6 @@
+{
+  "name": "Alimentos Menéndez",
+  "description": "Tienda online mayor y menor de Alimentos Menéndez con catálogo, carrito, pedidos por WhatsApp y panel de administración.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

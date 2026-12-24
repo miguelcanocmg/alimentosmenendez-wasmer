@@ -1,0 +1,9 @@
+kind: wasmer.io/App.v0
+name: alimentosmenendez
+package: .
+volumes:
+  - name: data
+    mount: /data
+env:
+  DATA_DIR: /data
+  PORT: "8080"
